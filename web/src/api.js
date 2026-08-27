@@ -107,3 +107,9 @@ export const refreshFavicons = (id = 'all') => http.post('/cards/refresh-favicon
 
 /** 导入浏览器收藏夹 */
 export const importBookmarks = (data) => http.post('/import/bookmarks', data);
+
+/** 根据访客 IP 获取当地天气 */
+export const getWeather = () => http.get('/weather');
+
+/** 恢复出厂设置（需二次确认） */
+export const factoryReset = (data) => http.post('/system/reset', data);

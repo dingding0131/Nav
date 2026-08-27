@@ -43,6 +43,7 @@
         <li :class="{active: page==='friend'}" @click="page='friend'; closeSider()">友链管理</li>
         <li :class="{active: page==='import'}" @click="page='import'; closeSider()">导入收藏夹</li>
         <li :class="{active: page==='user'}" @click="page='user'; closeSider()">用户管理</li>
+        <li :class="{active: page==='reset'}" class="danger-item" @click="page='reset'; closeSider()">⚠ 恢复出厂</li>
       </ul>
     </aside>
     <main class="admin-main">
@@ -84,6 +85,7 @@
         <FriendLinkManage v-if="page==='friend'" />
         <BookmarkImport v-if="page==='import'" />
         <UserManage v-if="page==='user'" />
+        <SystemReset v-if="page==='reset'" />
       </div>
       <footer class="admin-footer">
         <p class="copyright">Copyright © 2025 我没想好</p>
@@ -100,6 +102,7 @@ import CardManage from './admin/CardManage.vue';
 import AdManage from './admin/AdManage.vue';
 import FriendLinkManage from './admin/FriendLinkManage.vue';
 import UserManage from './admin/UserManage.vue';
+import SystemReset from './admin/SystemReset.vue';
 import BookmarkImport from './admin/BookmarkImport.vue';
 
 const page = ref('welcome');
@@ -121,6 +124,7 @@ const pageTitle = computed(() => {
     case 'friend': return '友链管理';
     case 'import': return '导入收藏夹';
     case 'user': return '用户管理';
+    case 'reset': return '恢复出厂设置';
     default: return '';
   }
 });
@@ -625,5 +629,18 @@ function closeSider() {
 }
 .menu-toggle {
   display: none;
+}
+
+.menu-list li.danger-item {
+  color: #fca5a5;
+  font-weight: 600;
+  margin-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding-top: 14px !important;
+}
+.menu-list li.danger-item.active,
+.menu-list li.danger-item:hover {
+  color: #fff;
+  background: rgba(220, 38, 38, 0.35) !important;
 }
 </style> 

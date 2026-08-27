@@ -8,6 +8,18 @@
         @select="selectMenu"
       />
     </div>
+
+    <!-- 当地天气（按访客 IP / Cloudflare 边缘定位） -->
+    <div v-if="weather" class="weather-widget" title="天气数据来自 Open-Meteo">
+      <span class="weather-icon">{{ weather.icon }}</span>
+      <div class="weather-main">
+        <div class="weather-temp">{{ weather.temperature }}°C</div>
+        <div class="weather-meta">
+          <span class="weather-text">{{ weather.text }}</span>
+          <span class="weather-loc">{{ weather.city || weather.location }}</span>
+        </div>
+      </div>
+    </div>
     
     <div class="search-section">
       <div class="search-box-wrapper">
@@ -111,10 +123,11 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { getMenus, getCards, getAds, getFriends } from '../api';
+import { getMenus, getCards, getAds, getFriends, getWeather } from '../api';
 import MenuBar from '../components/MenuBar.vue';
 import CardGrid from '../components/CardGrid.vue';
 
+const weather = ref(null);
 const menus = ref([]);
 const activeMenu = ref(null);
 const activeSubMenu = ref(null);
@@ -170,7 +183,19 @@ const filteredCards = computed(() => {
   );
 });
 
+async function loadWeather() {
+  try {
+    const res = await getWeather();
+    const d = res.data;
+    if (d && d.temperature != null) weather.value = d;
+  } catch {
+    weather.value = null;
+  }
+}
+
 onMounted(async () => {
+  loadWeather();
+
   try {
     const res = await getMenus();
     menus.value = Array.isArray(res.data) ? res.data : (res.data?.data || []);
@@ -365,7 +390,7 @@ function handleLogoError(event) {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.2);
   z-index: 1;
 }
 
@@ -741,4 +766,66 @@ function handleLogoError(event) {
     gap: 20px;
   }
 }
+
+.weather-widget {
+  position: fixed;
+  top: 64px;
+  right: 20px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  user-select: none;
+}
+.weather-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.weather-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.weather-temp {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.weather-meta {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  opacity: 0.92;
+  line-height: 1.25;
+}
+.weather-loc {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+@media (max-width: 640px) {
+  .weather-widget {
+    top: 56px;
+    right: 10px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .weather-icon { font-size: 1.35rem; }
+  .weather-temp { font-size: 1.05rem; }
+  .weather-meta { font-size: 0.68rem; }
+  .weather-loc { max-width: 90px; }
+}
+
 </style> 
